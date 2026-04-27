@@ -1,0 +1,3 @@
+- [x] Modify UserContext to add logout function that clears user state and token
+- [x] Update Navigation component to use the logout function from UserContext
+- [x] Update Auth component to refetch profile after successful login
