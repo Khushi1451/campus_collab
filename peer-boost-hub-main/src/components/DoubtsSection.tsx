@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { apiClient } from "@/lib/api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
@@ -9,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { MessageCircleQuestion, MessageSquare, CheckCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
+import { motion } from "framer-motion";
 
 interface Doubt {
   id: string;
@@ -43,10 +45,31 @@ const DoubtsSection = () => {
   const [subject, setSubject] = useState("");
   const [answer, setAnswer] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const currentUserId = apiClient.getCurrentUserId();
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchDoubts();
   }, []);
+
+  const handleOpenAskDialog = () => {
+    if (!currentUserId) {
+      toast({ title: "Authentication required", description: "Please login to ask a doubt" });
+      navigate("/auth");
+      return;
+    }
+    setAskDialogOpen(true);
+  };
+
+  const handleOpenAnswerDialog = (doubt: Doubt) => {
+    if (!currentUserId) {
+      toast({ title: "Authentication required", description: "Please login to answer" });
+      navigate("/auth");
+      return;
+    }
+    setSelectedDoubt(doubt);
+    setAnswerDialogOpen(true);
+  };
 
   const fetchDoubts = async () => {
     try {
@@ -67,8 +90,7 @@ const DoubtsSection = () => {
     setSubmitting(true);
 
     try {
-      // Assuming user ID is stored in token or context, here simplified
-      const userId = "current-user-id"; // TODO: Replace with actual user ID from auth context or token
+      const userId = apiClient.getCurrentUserId();
 
       if (!userId) throw new Error("Not authenticated");
 
@@ -107,8 +129,7 @@ const DoubtsSection = () => {
     setSubmitting(true);
 
     try {
-      // Assuming user ID is stored in token or context, here simplified
-      const userId = "current-user-id"; // TODO: Replace with actual user ID from auth context or token
+      const userId = apiClient.getCurrentUserId();
 
       if (!userId) throw new Error("Not authenticated");
 
@@ -140,20 +161,13 @@ const DoubtsSection = () => {
 
   const handleVerifyAnswer = async (responseId: string, doubtId: string, responderId: string) => {
     try {
-      // Assuming user ID is stored in token or context, here simplified
-      const userId = "current-user-id"; // TODO: Replace with actual user ID from auth context or token
+      const userId = apiClient.getCurrentUserId();
 
       if (!userId) throw new Error("Not authenticated");
 
       await apiClient.updateDoubtResponse(responseId, { is_verified: true });
 
       await apiClient.updateDoubt(doubtId, { is_resolved: true });
-
-      await apiClient.createPointsLog({
-        user_id: responderId,
-        points: 7,
-        action: "helped_with_doubt",
-      });
 
       toast({
         title: "Answer verified! 🎉",
@@ -174,6 +188,21 @@ const DoubtsSection = () => {
     return <div className="text-center py-8">Loading doubts...</div>;
   }
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -181,13 +210,11 @@ const DoubtsSection = () => {
           <h2 className="text-3xl font-bold">Academic Doubts</h2>
           <p className="text-muted-foreground">Ask questions and help your peers</p>
         </div>
+        <Button className="flex items-center space-x-2" onClick={handleOpenAskDialog}>
+          <MessageCircleQuestion className="h-4 w-4" />
+          <span>Ask Doubt</span>
+        </Button>
         <Dialog open={askDialogOpen} onOpenChange={setAskDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="flex items-center space-x-2">
-              <MessageCircleQuestion className="h-4 w-4" />
-              <span>Ask Doubt</span>
-            </Button>
-          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Ask a Doubt</DialogTitle>
@@ -233,9 +260,15 @@ const DoubtsSection = () => {
         </Dialog>
       </div>
 
-      <div className="space-y-4">
+      <motion.div 
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="space-y-4"
+      >
         {doubts.map((doubt) => (
-          <Card key={doubt.id} className="hover:shadow-card transition-shadow">
+          <motion.div key={doubt.id} variants={itemVariants}>
+            <Card className="hover:shadow-elevated transition-all duration-300 border-white/40 dark:border-white/10 bg-white/60 dark:bg-black/40 backdrop-blur-md">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -250,14 +283,11 @@ const DoubtsSection = () => {
                   </div>
                   <CardDescription>{doubt.subject}</CardDescription>
                 </div>
-                {!doubt.is_resolved && (
+                {!doubt.is_resolved && doubt.asker_id !== currentUserId && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      setSelectedDoubt(doubt);
-                      setAnswerDialogOpen(true);
-                    }}
+                    onClick={() => handleOpenAnswerDialog(doubt)}
                   >
                     <MessageSquare className="h-4 w-4 mr-2" />
                     Answer
@@ -286,7 +316,7 @@ const DoubtsSection = () => {
                             <CheckCircle className="h-3 w-3 mr-1" />
                             Verified
                           </Badge>
-                        ) : (
+                        ) : doubt.asker_id === currentUserId && (
                           <Button
                             variant="outline"
                             size="sm"
@@ -302,8 +332,9 @@ const DoubtsSection = () => {
               )}
             </CardContent>
           </Card>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {doubts.length === 0 && (
         <Card className="text-center py-12">

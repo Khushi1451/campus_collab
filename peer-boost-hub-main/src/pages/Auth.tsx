@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
+import { motion } from "framer-motion";
 
 const authSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -89,8 +90,14 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-secondary p-4">
-      <Card className="w-full max-w-md shadow-elevated">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-hero p-4">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="w-full max-w-md"
+      >
+        <Card className="w-full bg-white/90 dark:bg-black/80 backdrop-blur-xl border-white/20 shadow-elevated">
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
             Campus Collab
@@ -149,6 +156,7 @@ const Auth = () => {
           </div>
         </CardContent>
       </Card>
+      </motion.div>
     </div>
   );
 };

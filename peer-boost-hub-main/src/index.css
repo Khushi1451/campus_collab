@@ -8,26 +8,26 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 220 25% 98%;
-    --foreground: 240 15% 15%;
+    --background: 226 100% 98%;
+    --foreground: 224 71.4% 4.1%;
 
     --card: 0 0% 100%;
-    --card-foreground: 240 15% 15%;
+    --card-foreground: 224 71.4% 4.1%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 15% 15%;
+    --popover-foreground: 224 71.4% 4.1%;
 
-    --primary: 239 84% 36%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 220 20% 94%;
-    --secondary-foreground: 240 15% 15%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 220 20% 20%;
 
-    --muted: 220 15% 92%;
-    --muted-foreground: 220 10% 45%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 8% 46%;
 
-    --accent: 33 95% 54%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 316 73% 52%;
+    --accent-foreground: 210 40% 98%;
 
     --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
@@ -35,55 +35,48 @@ All colors MUST be HSL.
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 20% 88%;
-    --input: 220 20% 88%;
-    --ring: 239 84% 36%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 262 83% 58%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
     
-    --gradient-hero: linear-gradient(135deg, hsl(239 84% 36%), hsl(260 85% 48%));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 25% 98%));
-    --shadow-card: 0 4px 20px -2px hsl(239 84% 36% / 0.1);
-    --shadow-elevated: 0 10px 40px -8px hsl(239 84% 36% / 0.15);
+    --gradient-hero: linear-gradient(135deg, hsl(262 83% 58%), hsl(316 73% 52%));
+    --gradient-card: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.4));
+    --shadow-card: 0 10px 40px -10px rgba(0,0,0,0.08);
+    --shadow-elevated: 0 20px 50px -12px rgba(139, 92, 246, 0.15);
 
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   .dark {
-    --background: 240 18% 8%;
-    --foreground: 220 20% 96%;
+    --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
 
-    --card: 240 15% 11%;
-    --card-foreground: 220 20% 96%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 240 15% 11%;
-    --popover-foreground: 220 20% 96%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
 
-    --primary: 239 84% 48%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 262 83% 65%;
+    --primary-foreground: 222 47% 11%;
 
-    --secondary: 240 12% 16%;
-    --secondary-foreground: 220 20% 96%;
+    --secondary: 217 32% 17%;
+    --secondary-foreground: 210 40% 98%;
 
-    --muted: 240 12% 16%;
-    --muted-foreground: 220 12% 60%;
+    --muted: 217 32% 17%;
+    --muted-foreground: 215 20% 65%;
 
-    --accent: 33 95% 58%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 316 73% 60%;
+    --accent-foreground: 210 40% 98%;
 
     --success: 142 76% 42%;
     --success-foreground: 0 0% 100%;
@@ -91,9 +84,15 @@ All colors MUST be HSL.
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 12% 20%;
-    --input: 240 12% 20%;
-    --ring: 239 84% 48%;
+    --border: 217 32% 17%;
+    --input: 217 32% 17%;
+    --ring: 262 83% 65%;
+
+    --gradient-hero: linear-gradient(135deg, hsl(262 83% 65%), hsl(316 73% 60%));
+    --gradient-card: linear-gradient(180deg, rgba(30,41,59,0.8), rgba(15,23,42,0.6));
+    --shadow-card: 0 10px 40px -10px rgba(0,0,0,0.5);
+    --shadow-elevated: 0 20px 50px -12px rgba(139, 92, 246, 0.25);
+
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -110,7 +109,21 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground;
+  html, body {
+    @apply bg-background text-foreground overflow-x-hidden;
+    width: 100%;
+    position: relative;
+  }
+}
+
+@layer utilities {
+  .bg-300\% {
+    background-size: 300% 300%;
+  }
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+  .animation-delay-4000 {
+    animation-delay: 4s;
   }
 }

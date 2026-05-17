@@ -31,6 +31,15 @@ router.post('/', authenticateToken, async (req, res) => {
     const { doubt_id, response } = req.body;
     const responder_id = req.user.id;
 
+    const doubtCheck = await db.query('SELECT asker_id FROM doubts WHERE id = $1', [doubt_id]);
+    if (doubtCheck.rows.length === 0) {
+      return res.status(404).json({ error: 'Doubt not found' });
+    }
+    
+    if (doubtCheck.rows[0].asker_id === responder_id) {
+      return res.status(400).json({ error: 'You cannot answer your own doubt' });
+    }
+
     const result = await db.query(
       'INSERT INTO doubt_responses (doubt_id, responder_id, response) VALUES ($1, $2, $3) RETURNING *',
       [doubt_id, responder_id, response]
@@ -62,9 +71,9 @@ router.put('/:id', authenticateToken, async (req, res) => {
 
     // Award points if verified and not already awarded
     if (is_verified && !response.points_awarded) {
-      const points = 3;
+      const points = 7;
       await db.query('UPDATE profiles SET total_points = total_points + $1 WHERE id = $2', [points, response.responder_id]);
-      await db.query('INSERT INTO points_log (user_id, points, action, reference_id) VALUES ($1, $2, $3, $4)', [response.responder_id, points, 'verified_response', response.id]);
+      await db.query('INSERT INTO points_log (user_id, points, action, reference_id) VALUES ($1, $2, $3, $4)', [response.responder_id, points, 'helped_with_doubt', response.id]);
       await db.query('UPDATE doubt_responses SET points_awarded = true WHERE id = $1', [id]);
     }
 

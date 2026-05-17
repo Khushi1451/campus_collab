@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { apiClient } from "@/lib/api";
 import { useUser } from "@/contexts/UserContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -11,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 
 import { FileText, Upload, Download, Edit, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
 
 interface Note {
   id: string;
@@ -44,10 +46,20 @@ const NotesSection = () => {
   const [editBranch, setEditBranch] = useState("");
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<string>("all");
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchNotes();
   }, []);
+
+  const handleOpenUploadDialog = () => {
+    if (!user) {
+      toast({ title: "Authentication required", description: "Please login to upload notes" });
+      navigate("/auth");
+      return;
+    }
+    setDialogOpen(true);
+  };
 
   const fetchNotes = async () => {
     try {
@@ -162,6 +174,19 @@ const NotesSection = () => {
     return <div className="text-center py-8">Loading notes...</div>;
   }
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, scale: 0.95, y: 20 },
+    show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -182,13 +207,11 @@ const NotesSection = () => {
             </SelectContent>
           </Select>
         </div>
+        <Button className="flex items-center space-x-2" onClick={handleOpenUploadDialog}>
+          <Upload className="h-4 w-4" />
+          <span>Upload Notes</span>
+        </Button>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="flex items-center space-x-2">
-              <Upload className="h-4 w-4" />
-              <span>Upload Notes</span>
-            </Button>
-          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Upload Class Notes</DialogTitle>
@@ -302,11 +325,17 @@ const NotesSection = () => {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <motion.div 
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      >
         {filteredNotes.map((note) => {
           const isOwner = user?.id === note.uploader_id;
           return (
-            <Card key={note.id} className="hover:shadow-elevated transition-shadow">
+            <motion.div key={note.id} variants={itemVariants}>
+            <Card className="hover:shadow-elevated transition-all duration-300 h-full flex flex-col border-white/40 dark:border-white/10 bg-white/60 dark:bg-black/40 backdrop-blur-md">
               <CardHeader>
                 <div className="flex items-start space-x-3">
                   <div className="p-2 bg-primary/10 rounded-lg">
@@ -347,9 +376,10 @@ const NotesSection = () => {
                 </div>
               </CardContent>
             </Card>
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
 
       {filteredNotes.length === 0 && (
         <Card className="text-center py-12">

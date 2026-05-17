@@ -3,6 +3,7 @@ import { BookOpen, MessageCircleQuestion, Lightbulb, User, LogOut } from "lucide
 import { Button } from "./ui/button";
 import { useUser } from "@/contexts/UserContext";
 import { toast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
 
 const Navigation = () => {
   const { user, logout } = useUser();
@@ -19,22 +20,27 @@ const Navigation = () => {
   };
 
   const navItems = [
-    { path: "/", label: "Dashboard", icon: BookOpen },
+    { path: "/dashboard", label: "Dashboard", icon: BookOpen },
     { path: "/profile", label: "Profile", icon: User },
   ];
 
   return (
-    <nav className="bg-card border-b border-border sticky top-0 z-50 backdrop-blur-sm bg-card/90">
+    <nav className="bg-white/70 dark:bg-black/70 border-b border-border sticky top-0 z-50 backdrop-blur-xl">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center space-x-8">
             <Link to="/" className="flex items-center space-x-2">
-              <div className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              <motion.div 
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent"
+              >
                 Campus Collab
-              </div>
+              </motion.div>
             </Link>
             <div className="hidden md:flex space-x-1">
               {navItems.map((item) => {
+                if (item.path === "/profile" && !user) return null;
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
                 return (
@@ -52,14 +58,25 @@ const Navigation = () => {
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-accent/10 to-success/10 rounded-lg border border-accent/20">
-              <span className="text-2xl">🏆</span>
-              <span className="font-bold text-lg text-foreground">{user?.total_points || 0}</span>
-              <span className="text-sm text-muted-foreground">pts</span>
-            </div>
-            <Button variant="outline" size="icon" onClick={handleLogout}>
-              <LogOut className="h-4 w-4" />
-            </Button>
+            {user ? (
+              <>
+                <motion.div 
+                  whileHover={{ scale: 1.05 }}
+                  className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-accent/10 to-primary/10 rounded-xl border border-primary/20 shadow-sm"
+                >
+                  <span className="text-2xl drop-shadow-sm">🏆</span>
+                  <span className="font-extrabold text-lg text-foreground">{user.total_points || 0}</span>
+                  <span className="text-sm text-muted-foreground font-medium">pts</span>
+                </motion.div>
+                <Button variant="outline" size="icon" onClick={handleLogout}>
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </>
+            ) : (
+              <Link to="/auth">
+                <Button>Sign In / Sign Up</Button>
+              </Link>
+            )}
           </div>
         </div>
       </div>

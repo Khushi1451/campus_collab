@@ -189,6 +189,10 @@ router.post('/:id/bookings', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'Skill not found' });
     }
 
+    if (skillResult.rows[0].teacher_id === learner_id) {
+      return res.status(400).json({ error: 'You cannot book your own session' });
+    }
+
     // Check if already booked
     const existingBooking = await db.query(
       'SELECT * FROM skill_bookings WHERE learner_id = $1 AND skill_id = $2',

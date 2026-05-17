@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { apiClient } from "@/lib/api";
 import Navigation from "@/components/Navigation";
 import NotesSection from "@/components/NotesSection";
@@ -7,23 +7,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DoubtsSection from "@/components/DoubtsSection";
 import SkillsSection from "@/components/SkillsSection";
 import { BookOpen, MessageCircleQuestion, Lightbulb } from "lucide-react";
+import { motion } from "framer-motion";
 
 const Dashboard = () => {
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  
+  const currentTab = searchParams.get("tab") || "notes";
 
   useEffect(() => {
     checkAuth();
   }, []);
 
   const checkAuth = async () => {
-    const token = apiClient.getToken();
-
-    if (!token) {
-      navigate("/auth");
-      return;
-    }
-
     setLoading(false);
   };
 
@@ -39,32 +35,52 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
+    <div 
+      className="min-h-screen bg-background relative"
+      style={{
+        backgroundImage: "url('/dashboard-bg.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed"
+      }}
+    >
+      <div className="absolute inset-0 bg-background/20 dark:bg-background/40 z-[0] pointer-events-none"></div>
       
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            Welcome to Campus Collab
+      <div className="relative z-10">
+        <Navigation />
+        
+        <div className="container mx-auto px-4 py-8">
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-10 text-center"
+        >
+          <h1 className="text-5xl font-extrabold mb-3 tracking-tight bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+            Campus Collab
           </h1>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-xl text-muted-foreground font-medium max-w-2xl mx-auto">
             Share knowledge, help peers, and earn recognition
           </p>
-        </div>
+        </motion.div>
 
-        <Tabs defaultValue="notes" className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-3">
-            <TabsTrigger value="notes" className="flex items-center space-x-2">
+        <Tabs 
+          value={currentTab} 
+          onValueChange={(value) => setSearchParams({ tab: value })}
+          className="w-full max-w-6xl mx-auto"
+        >
+          <TabsList className="grid w-full max-w-lg mx-auto grid-cols-3 mb-8 p-1 bg-secondary/50 backdrop-blur-md rounded-xl">
+            <TabsTrigger value="notes" className="flex items-center space-x-2 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-black data-[state=active]:shadow-sm">
               <BookOpen className="h-4 w-4" />
-              <span className="hidden sm:inline">Notes</span>
+              <span className="hidden sm:inline font-medium">Notes</span>
             </TabsTrigger>
-            <TabsTrigger value="doubts" className="flex items-center space-x-2">
+            <TabsTrigger value="doubts" className="flex items-center space-x-2 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-black data-[state=active]:shadow-sm">
               <MessageCircleQuestion className="h-4 w-4" />
-              <span className="hidden sm:inline">Doubts</span>
+              <span className="hidden sm:inline font-medium">Doubts</span>
             </TabsTrigger>
-            <TabsTrigger value="skills" className="flex items-center space-x-2">
+            <TabsTrigger value="skills" className="flex items-center space-x-2 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-black data-[state=active]:shadow-sm">
               <Lightbulb className="h-4 w-4" />
-              <span className="hidden sm:inline">Skills</span>
+              <span className="hidden sm:inline font-medium">Skills</span>
             </TabsTrigger>
           </TabsList>
 
@@ -80,6 +96,7 @@ const Dashboard = () => {
             <SkillsSection />
           </TabsContent>
         </Tabs>
+      </div>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { apiClient } from "@/lib/api";
 import { useUser } from "@/contexts/UserContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -10,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Lightbulb, Users, Calendar } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
+import { motion } from "framer-motion";
 
 interface Skill {
   id: string;
@@ -44,10 +46,21 @@ const SkillsSection = () => {
   const [sessionDate, setSessionDate] = useState("");
   const [maxAttendees, setMaxAttendees] = useState(20);
   const [submitting, setSubmitting] = useState(false);
+  const [bookingSkillId, setBookingSkillId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchSkills();
   }, []);
+
+  const handleOpenOfferDialog = () => {
+    if (!user) {
+      toast({ title: "Authentication required", description: "Please login to offer a skill" });
+      navigate("/auth");
+      return;
+    }
+    setOfferDialogOpen(true);
+  };
 
   const fetchSkills = async () => {
     try {
@@ -99,6 +112,11 @@ const SkillsSection = () => {
   };
 
   const handleBookSkill = async (skillId: string) => {
+    if (!user) {
+      toast({ title: "Authentication required", description: "Please login to book a session" });
+      navigate("/auth");
+      return;
+    }
     try {
       await apiClient.bookSkill(skillId);
       toast({
@@ -137,20 +155,31 @@ const SkillsSection = () => {
     return <div className="text-center py-8">Loading skills...</div>;
   }
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, scale: 0.95, y: 20 },
+    show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold">Skill Exchange</h2>
-          <p className="text-muted-foreground">Teach and learn together</p>
+          <p className="text-muted-foreground">Teach what you know, learn what you don't</p>
         </div>
+        <Button className="flex items-center space-x-2" onClick={handleOpenOfferDialog}>
+          <Lightbulb className="h-4 w-4" />
+          <span>Offer a Skill</span>
+        </Button>
         <Dialog open={offerDialogOpen} onOpenChange={setOfferDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="flex items-center space-x-2">
-              <Lightbulb className="h-4 w-4" />
-              <span>Offer Skill</span>
-            </Button>
-          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Offer a Skill Session</DialogTitle>
@@ -217,13 +246,19 @@ const SkillsSection = () => {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <motion.div 
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      >
         {skills.map((skill) => {
           const attendeeCount = skill.skill_bookings?.length || 0;
           const spotsLeft = skill.max_attendees - attendeeCount;
 
           return (
-            <Card key={skill.id} className="hover:shadow-elevated transition-shadow">
+            <motion.div key={skill.id} variants={itemVariants}>
+            <Card className="hover:shadow-elevated transition-all duration-300 h-full flex flex-col border-white/40 dark:border-white/10 bg-white/60 dark:bg-black/40 backdrop-blur-md">
               <CardHeader>
                 <div className="flex items-start space-x-3">
                   <div className="p-2 bg-accent/10 rounded-lg">
@@ -254,21 +289,29 @@ const SkillsSection = () => {
                   <div>Teacher: {skill.profiles?.full_name || "Unknown"}</div>
                 </div>
 
-                <div className="pt-2">
-                  {spotsLeft > 0 ? (
-                    <Button
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => handleBookSkill(skill.id)}
-                    >
-                      Book Session (+5 pts after attending)
-                    </Button>
-                  ) : (
-                    <Badge variant="secondary" className="w-full justify-center">
-                      Fully Booked
+                {skill.teacher_id !== user?.id ? (
+                  <div className="pt-2">
+                    {spotsLeft > 0 ? (
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => handleBookSkill(skill.id)}
+                      >
+                        Book Session (+5 pts after attending)
+                      </Button>
+                    ) : (
+                      <Badge variant="secondary" className="w-full justify-center">
+                        Fully Booked
+                      </Badge>
+                    )}
+                  </div>
+                ) : (
+                  <div className="pt-2">
+                    <Badge variant="outline" className="w-full justify-center bg-accent/5">
+                      Your Session
                     </Badge>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {skill.teacher_id === user?.id && skill.skill_bookings.length > 0 && (
                   <div className="pt-2 border-t">
@@ -296,9 +339,10 @@ const SkillsSection = () => {
                 )}
               </CardContent>
             </Card>
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
 
       {skills.length === 0 && (
         <Card className="text-center py-12">

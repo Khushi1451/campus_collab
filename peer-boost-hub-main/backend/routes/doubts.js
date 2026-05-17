@@ -97,7 +97,7 @@ router.put('/:id', authenticateToken, async (req, res) => {
     }
 
     const result = await db.query(
-      'UPDATE doubts SET title = $1, description = $2, subject = $3, is_resolved = $4 WHERE id = $5 RETURNING *',
+      'UPDATE doubts SET title = COALESCE($1, title), description = COALESCE($2, description), subject = COALESCE($3, subject), is_resolved = COALESCE($4, is_resolved) WHERE id = $5 RETURNING *',
       [title, description, subject, is_resolved, id]
     );
 
